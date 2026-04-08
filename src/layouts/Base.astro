@@ -1,0 +1,365 @@
+---
+import { getSession } from '../lib/auth';
+
+interface Props {
+  title?: string;
+  hideTopicBar?: boolean;
+}
+const { title = "Garry's List", hideTopicBar = false } = Astro.props;
+
+const sessionToken = Astro.cookies.get('session')?.value;
+const userEmail = sessionToken ? getSession(sessionToken) : null;
+
+const topics = [
+  { label: 'State Capacity', slug: 'state_capacity' },
+  { label: 'Tech', slug: 'tech' },
+  { label: 'State Politicians', slug: 'state_politicians' },
+  { label: 'Public Safety & Policing', slug: 'public_safety' },
+  { label: 'Asset Seizure Taxes', slug: 'asset_seizure_taxes' },
+  { label: 'Merit & Excellence', slug: 'merit_excellence' },
+  { label: 'Elections', slug: 'elections' },
+];
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style is:global>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --brown: #8B4513;
+        --brown-dark: #6B3410;
+        --brown-light: #A0522D;
+        --bg: #ffffff;
+        --text: #1a1a1a;
+        --text-muted: #666;
+        --border: #e5e5e5;
+        --serif: 'Playfair Display', Georgia, serif;
+        --sans: 'Inter', -apple-system, sans-serif;
+      }
+
+      body {
+        font-family: var(--sans);
+        color: var(--text);
+        background: var(--bg);
+        line-height: 1.6;
+      }
+
+      a { color: inherit; }
+
+      /* ---- HEADER ---- */
+      .site-header {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+      }
+      .site-logo {
+        font-family: var(--serif);
+        font-size: 1.75rem;
+        font-weight: 900;
+        text-decoration: none;
+        color: var(--brown-dark);
+        line-height: 1;
+      }
+      .site-logo span {
+        display: block;
+        font-family: var(--sans);
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--brown);
+      }
+      .header-nav {
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+      }
+      .header-nav a {
+        text-decoration: none;
+        font-size: 0.95rem;
+        color: var(--text);
+      }
+      .header-nav a:hover { color: var(--brown); }
+      .header-right {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+      }
+      .header-right a {
+        text-decoration: none;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+      .header-right a:hover { color: var(--brown); }
+      .btn-join {
+        background: var(--brown);
+        color: white !important;
+        padding: 0.5rem 1.25rem;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-decoration: none;
+        transition: background 0.2s;
+      }
+      .btn-join:hover { background: var(--brown-dark); }
+
+      /* ---- TOPIC BAR ---- */
+      .topic-bar {
+        background: var(--brown-dark);
+        border-top: 1px solid var(--brown);
+      }
+      .topic-bar-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+        display: flex;
+        gap: 0;
+        overflow-x: auto;
+      }
+      .topic-bar a {
+        display: block;
+        padding: 0.65rem 1rem;
+        color: rgba(255,255,255,0.85);
+        text-decoration: none;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        transition: color 0.2s;
+      }
+      .topic-bar a:hover { color: #fff; }
+
+      /* ---- MAIN ---- */
+      .site-main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 1.5rem;
+      }
+
+      /* ---- FOOTER ---- */
+      .site-footer {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 2rem;
+        flex-wrap: wrap;
+      }
+      .footer-info {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        line-height: 1.8;
+      }
+      .footer-links {
+        display: flex;
+        gap: 1.5rem;
+      }
+      .footer-links a {
+        text-decoration: none;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+      }
+
+      /* ---- BOTTOM BANNER ---- */
+      .bottom-banner {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #faf8f5;
+        border-top: 1px solid var(--border);
+        padding: 1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        z-index: 100;
+        flex-wrap: wrap;
+      }
+      .bottom-banner p {
+        font-size: 0.9rem;
+        color: var(--text);
+      }
+      .bottom-banner p strong { font-weight: 700; }
+      .bottom-banner input {
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        font-size: 0.9rem;
+        width: 250px;
+      }
+      .bottom-banner button {
+        background: var(--brown);
+        color: white;
+        border: none;
+        padding: 0.55rem 1.25rem;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+      }
+      .bottom-banner .close-btn {
+        background: none;
+        color: var(--text-muted);
+        font-size: 1.25rem;
+        padding: 0;
+        cursor: pointer;
+        border: none;
+      }
+
+      /* ---- CATEGORY TAG ---- */
+      .cat-tag {
+        color: var(--brown);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        text-decoration: none;
+      }
+
+      /* ---- ARTICLE CARD ---- */
+      .article-card {
+        text-decoration: none;
+        display: block;
+      }
+      .article-card img {
+        width: 100%;
+        aspect-ratio: 16/10;
+        object-fit: cover;
+        border-radius: 4px;
+      }
+      .article-card h3 {
+        font-family: var(--serif);
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin: 0.4rem 0 0.25rem;
+        line-height: 1.3;
+      }
+      .article-card .date {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      /* ---- SECTION HEADERS ---- */
+      .section-label {
+        font-family: var(--sans);
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 1rem;
+        color: var(--text);
+      }
+
+      /* ---- MOST READ ITEM ---- */
+      .most-read-item {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+        text-decoration: none;
+      }
+      .most-read-item img {
+        width: 90px;
+        height: 65px;
+        object-fit: cover;
+        border-radius: 3px;
+        flex-shrink: 0;
+      }
+      .most-read-item .cat-tag { display: block; margin-bottom: 0.15rem; }
+      .most-read-item h4 {
+        font-family: var(--serif);
+        font-size: 0.85rem;
+        font-weight: 700;
+        line-height: 1.3;
+        color: var(--text);
+      }
+
+      /* ---- UTILITIES ---- */
+      .mb-0 { margin-bottom: 0; }
+      .mb-1 { margin-bottom: 0.5rem; }
+      .mb-2 { margin-bottom: 1rem; }
+      .mb-3 { margin-bottom: 1.5rem; }
+      .text-muted { color: var(--text-muted); }
+
+      body { padding-bottom: 4rem; }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <a href="/" class="site-logo">
+        Garry's<br/><span>List</span>
+      </a>
+      <nav class="header-nav">
+        <a href="/">Top Stories</a>
+        <a href="/issues">Issues</a>
+        <a href="/chat">Your Political AI</a>
+      </nav>
+      <div class="header-right">
+        <a href="/about">About Us</a>
+        {userEmail ? (
+          <>
+            <span style="font-size:0.9rem; color:var(--text-muted);">{userEmail}</span>
+            <form method="POST" action="/api/logout" style="display:inline;">
+              <button type="submit" style="background:none; border:none; color:var(--text-muted); font-size:0.9rem; cursor:pointer;">Log out</button>
+            </form>
+          </>
+        ) : (
+          <>
+            <a href="/login">Log in</a>
+            <a href="/signup" class="btn-join">Join</a>
+          </>
+        )}
+      </div>
+    </header>
+
+    {!hideTopicBar && (
+      <div class="topic-bar">
+        <div class="topic-bar-inner">
+          {topics.map(t => (
+            <a href={`/issues/${t.slug}`}>{t.label}</a>
+          ))}
+          <a href="/issues">All Topics</a>
+        </div>
+      </div>
+    )}
+
+    <main class="site-main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-info">
+        <strong>Garry's List</strong><br/>
+        A 501(c)(4) civic engagement organization for the Bay Area and California.<br/>
+        &copy; {new Date().getFullYear()} Garry's List. All rights reserved.
+      </div>
+      <div class="footer-links">
+        <a href="/about">About Us</a>
+        <a href="/terms">Terms</a>
+        <a href="/privacy">Privacy</a>
+      </div>
+    </footer>
+
+    <div class="bottom-banner" id="bottom-banner">
+      <p><strong>Welcome to Garry's List.</strong> We explain the world from a builder's lens.</p>
+      <p class="text-muted">Want to support the California boom loop? Join the list.</p>
+      <input type="email" placeholder="Enter your email" />
+      <button>Join Garry's List</button>
+      <button class="close-btn" onclick="document.getElementById('bottom-banner').style.display='none'">&times;</button>
+    </div>
+  </body>
+</html>

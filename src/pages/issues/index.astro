@@ -1,0 +1,102 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const articles = await getCollection('articles');
+const issueOrder = ['state_capacity', 'tech', 'public_safety', 'elections', 'housing', 'merit_excellence'];
+const issues = [...new Set(articles.map(a => a.data.issue))].sort(
+  (a, b) => (issueOrder.indexOf(a) === -1 ? 99 : issueOrder.indexOf(a)) - (issueOrder.indexOf(b) === -1 ? 99 : issueOrder.indexOf(b))
+);
+
+const issueDescriptions: Record<string, string> = {
+  state_capacity: "San Francisco's governance structure faces reform as leaders push for charter overhauls, targeting bureaucratic inefficiency and jurisdictional paralysis.",
+  tech: "The Bay Area's tech sector is evolving, not dying. AI startups are reshaping the landscape as the city positions itself as the capital of artificial intelligence.",
+  public_safety: "Transit safety, policing reform, and public accountability remain defining issues as agencies work to rebuild public trust.",
+  elections: "From school board recalls to charter reform votes, Bay Area elections reflect a community actively shaping its governance.",
+  housing: "California's housing crisis drives heated debates over zoning, density, and the balance between state mandates and local control.",
+  merit_excellence: "Stories celebrating achievement, competence, and the pursuit of excellence in public and private institutions.",
+};
+---
+<Base title="Issues - Garry's List">
+  <style>
+    .issues-page h1 {
+      font-family: var(--serif);
+      font-size: 2.25rem;
+      margin-bottom: 2rem;
+    }
+    .issue-section {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0;
+    }
+    .issue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.75rem;
+    }
+    .issue-header h2 {
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+    .issue-header h2 a {
+      text-decoration: none;
+      color: inherit;
+    }
+    .issue-header .count {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .issue-desc {
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 1.7;
+      margin-bottom: 1.25rem;
+      max-width: 800px;
+    }
+    .issue-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+    .see-all {
+      color: var(--brown);
+      font-size: 0.9rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .see-all:hover { text-decoration: underline; }
+  </style>
+
+  <div class="issues-page">
+    <h1>Issues</h1>
+    {issues.map(issue => {
+      const issueArticles = articles
+        .filter(a => a.data.issue === issue)
+        .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime())
+        .slice(0, 4);
+      const count = articles.filter(a => a.data.issue === issue).length;
+      const label = issue.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      return (
+        <section class="issue-section">
+          <div class="issue-header">
+            <h2><a href={`/issues/${issue}`}>{label}</a></h2>
+            <span class="count">{count} post{count !== 1 ? 's' : ''}</span>
+          </div>
+          {issueDescriptions[issue] && <p class="issue-desc">{issueDescriptions[issue]}</p>}
+          <div class="issue-cards">
+            {issueArticles.map(a => (
+              <a href={`/articles/${a.id}`} class="article-card">
+                <img src={a.data.image || `https://picsum.photos/seed/${a.id}/400/250`} alt="" />
+                <h3>{a.data.title}</h3>
+                <span class="date">{a.data.date}</span>
+              </a>
+            ))}
+          </div>
+          <a href={`/issues/${issue}`} class="see-all">See all {count} posts &rarr;</a>
+        </section>
+      );
+    })}
+  </div>
+</Base>

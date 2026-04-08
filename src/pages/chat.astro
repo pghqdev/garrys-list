@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Your Political AI - Garry's List">
+  <style>
+    .chat-page {
+      max-width: 650px;
+      margin: 2rem auto;
+    }
+    .chat-page h1 {
+      font-family: var(--serif);
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    .chat-page .subtitle {
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+    .chat-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .chat-messages {
+      padding: 1.25rem;
+      min-height: 400px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    .chat-messages p {
+      margin-bottom: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .chat-input {
+      display: flex;
+      border-top: 1px solid var(--border);
+    }
+    .chat-input input {
+      flex: 1;
+      border: none;
+      padding: 0.85rem 1rem;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .chat-input button {
+      background: var(--brown);
+      color: white;
+      border: none;
+      padding: 0.85rem 1.25rem;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .chat-input button:hover { background: var(--brown-dark); }
+  </style>
+
+  <div class="chat-page">
+    <h1>Your Political AI</h1>
+    <p class="subtitle">Ask questions about Bay Area politics, your representatives, and the issues that matter to you.</p>
+
+    <div class="chat-box">
+      <div class="chat-messages" id="chat-messages">
+        <p style="color: var(--text-muted);">Ask me anything about California politics...</p>
+      </div>
+      <form class="chat-input" id="chat-form">
+        <input name="q" placeholder="Ask a question..." autocomplete="off" />
+        <button type="submit">&rarr;</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('chat-form') as HTMLFormElement;
+    const messages = document.getElementById('chat-messages')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = form.q as HTMLInputElement;
+      const q = input.value.trim();
+      if (!q) return;
+      messages.innerHTML += `<p><strong>You:</strong> ${q}</p>`;
+      input.value = '';
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: q }),
+        });
+        const data = await res.json();
+        messages.innerHTML += `<p><strong>AI:</strong> ${data.answer}</p>`;
+      } catch {
+        messages.innerHTML += `<p><strong>AI:</strong> Sorry, something went wrong.</p>`;
+      }
+      messages.scrollTop = messages.scrollHeight;
+    });
+  </script>
+</Base>
